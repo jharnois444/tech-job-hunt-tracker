@@ -1,3 +1,4 @@
+<img width="900" height="749" alt="Screenshot 2026-04-20 at 6 31 03 PM" src="https://github.com/user-attachments/assets/0eaab86e-47df-497a-8bc3-230327366652" />
 # Tech Job Hunt Tracker
 
 A native macOS desktop app for developers actively pursuing roles in tech. Keeps your daily job search structured across four pillars — without needing a browser tab open.
