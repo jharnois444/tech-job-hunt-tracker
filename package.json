@@ -1,0 +1,29 @@
+{
+  "name": "tech-job-hunt-tracker",
+  "version": "1.0.0",
+  "description": "A native macOS desktop app to structure your daily tech job search — LeetCode, applications, online presence, and AWS SAA study.",
+  "keywords": ["electron", "job-search", "leetcode", "aws", "macos", "productivity"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/tech-job-hunt-tracker"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "build": {
+    "appId": "com.techjobhunt.tracker",
+    "productName": "Tech Job Hunt",
+    "mac": {
+      "category": "public.app-category.productivity"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

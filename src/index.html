@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Job Hunt</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #efefec;
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --text3: #9b9b94;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --radius: 10px;
+    --radius-sm: 7px;
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --green-text: #085041;
+    --blue: #3B8BD4;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --purple: #7F77DD;
+    --purple-bg: #EEEDFE;
+    --purple-text: #3C3489;
+    --amber: #BA7517;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --teal-progress: linear-gradient(90deg, #1D9E75, #3B8BD4);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #242422;
+      --bg3: #2c2c2a;
+      --text: #e8e8e2;
+      --text2: #9b9b94;
+      --text3: #6b6b66;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.15);
+      --green-bg: #04342C;
+      --green-text: #9FE1CB;
+      --blue-bg: #042C53;
+      --blue-text: #B5D4F4;
+      --purple-bg: #26215C;
+      --purple-text: #CECBF6;
+      --amber-bg: #412402;
+      --amber-text: #FAC775;
+    }
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+
+  /* macOS traffic light space */
+  .titlebar-drag {
+    -webkit-app-region: drag;
+    height: 52px;
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 80px 0 1.5rem;
+    flex-shrink: 0;
+  }
+  .titlebar-drag h1 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    -webkit-app-region: no-drag;
+    flex: 1;
+    text-align: center;
+  }
+  .titlebar-right {
+    -webkit-app-region: no-drag;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .layout {
+    display: flex;
+    height: calc(100vh - 52px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 8px;
+    gap: 2px;
+    overflow-y: auto;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 8px 10px 4px;
+  }
+
+  .day-item {
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border: 0.5px solid transparent;
+    transition: all 0.12s;
+    -webkit-app-region: no-drag;
+  }
+  .day-item:hover { background: var(--bg3); }
+  .day-item.active {
+    background: var(--bg);
+    border-color: var(--border2);
+  }
+  .day-item-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .day-item-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .day-item-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .day-item-bar-fill {
+    height: 100%;
+    background: var(--teal-progress);
+    border-radius: 1px;
+    transition: width 0.3s ease;
+  }
+
+  .sidebar-stats {
+    margin-top: auto;
+    padding: 12px 10px;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sidebar-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sidebar-stat-label { font-size: 11px; color: var(--text3); }
+  .sidebar-stat-val { font-size: 13px; font-weight: 500; color: var(--text); }
+
+  /* Main content */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+    scroll-behavior: smooth;
+  }
+
+  .main-header {
+    padding: 1.25rem 1.5rem 0.75rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+  .main-header-text { flex: 1; }
+  .main-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .main-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .progress-wrap { padding: 10px 1.5rem; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .progress-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--teal-progress); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: var(--text3); min-width: 70px; text-align: right; }
+
+  /* Blocks */
+  .blocks { padding: 12px 1.5rem 2rem; display: flex; flex-direction: column; gap: 10px; }
+
+  .block {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .block-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.1s;
+  }
+  .block-header:hover { background: var(--bg2); }
+
+  .block-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .block-info { flex: 1; }
+  .block-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .block-meta { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  .block-chevron {
+    font-size: 9px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .block-chevron.open { transform: rotate(90deg); }
+
+  .block-body {
+    display: none;
+    padding: 12px 14px 14px;
+    border-top: 0.5px solid var(--border);
+  }
+  .block-body.open { display: block; }
+
+  /* Tasks */
+  .task-list { display: flex; flex-direction: column; gap: 5px; }
+
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.12s;
+    background: var(--bg);
+  }
+  .task:hover { background: var(--bg2); }
+  .task.done { opacity: 0.5; }
+  .task.done .task-text { text-decoration: line-through; color: var(--text3); }
+
+  .task-check {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+  }
+  .task.done .task-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .task-checkmark {
+    color: white;
+    font-size: 8px;
+    opacity: 0;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .task.done .task-checkmark { opacity: 1; }
+
+  .task-text {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .task-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: var(--bg3);
+    color: var(--text3);
+  }
+
+  .tip {
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+    margin-top: 10px;
+    line-height: 1.55;
+    border-left: 2px solid var(--border2);
+  }
+  .tip strong { font-weight: 600; color: var(--text); }
+
+  .resource-link {
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--blue);
+    margin-top: 9px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .resource-link:hover { text-decoration: underline; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="titlebar-drag">
+  <h1>Tech Job Hunt — Daily Guide</h1>
+  <div class="titlebar-right" id="date-display"></div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const DAYS = [
+  {
+    name: "Monday", sub: "Fresh start",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"45 min · 2 problems",
+        tasks:[
+          {text:"1 easy warm-up — arrays or strings (NeetCode 150, start from top)", tag:"easy"},
+          {text:"1 medium from your weakest pattern (check your notes)", tag:"medium"},
+          {text:"Log time complexity + space complexity in comments", tag:"habit"},
+          {text:"Review yesterday's solutions if any were wrong", tag:"review"},
+        ],
+        tip:"<strong>Pattern focus this week:</strong> Arrays & hashing. Grind the same pattern until it feels instinctive before moving on.",
+        link:{text:"NeetCode roadmap →", url:"https://neetcode.io/roadmap"}
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"30 min · 2–3 apps",
+        tasks:[
+          {text:"Search LinkedIn/Glassdoor for 5 new roles, save the best 3", tag:"find"},
+          {text:"Tailor resume keywords to 2 job descriptions (use jobscan.co)", tag:"tailor"},
+          {text:"Submit 2 quality applications — no spray-and-pray", tag:"apply"},
+          {text:"Follow up on any application older than 7 days via LinkedIn", tag:"followup"},
+        ],
+        tip:"<strong>Quality over quantity.</strong> 2 tailored apps outperform 10 generic ones. Match every bullet to the JD language.",
+        link:{text:"Levels.fyi — comp benchmarks →", url:"https://www.levels.fyi"}
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"20 min · maintenance",
+        tasks:[
+          {text:"Update LinkedIn headline: target role + one key skill", tag:"profile"},
+          {text:"Comment thoughtfully on 2 posts by engineers at target companies", tag:"network"},
+          {text:"Push any in-progress side project to GitHub, even small commits", tag:"github"},
+        ],
+        tip:"<strong>Consistency > perfection.</strong> A GitHub with daily green squares signals activity to recruiters."
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"50 min · Domain 1: IAM",
+        tasks:[
+          {text:"Watch: IAM fundamentals — users, groups, roles, policies (Stephane Maarek)", tag:"watch"},
+          {text:"Read AWS docs on IAM policy evaluation logic", tag:"read"},
+          {text:"Hands-on: create an IAM role with least-privilege in AWS free tier", tag:"hands-on"},
+          {text:"Anki: add 5 cards for today's new terms", tag:"flashcard"},
+        ],
+        tip:"<strong>Domain 1 — Secure architectures</strong> is ~30% of the exam. Master IAM, KMS, and VPC security before anything else.",
+        link:{text:"AWS SAA official exam guide →", url:"https://d1.awsstatic.com/training-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Exam-Guide.pdf"}
+      }
+    ]
+  },
+  {
+    name: "Tuesday", sub: "Depth day",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"60 min · pattern deep dive",
+        tasks:[
+          {text:"Solve 3 mediums — same pattern as yesterday (two pointers)", tag:"medium"},
+          {text:"After each: read top-voted solution and compare approach", tag:"review"},
+          {text:"Write a 2-sentence pattern summary in your notes", tag:"notes"},
+          {text:"Blind 75: check off any you completed today", tag:"track"},
+        ],
+        tip:"<strong>Two pointers order:</strong> valid palindrome → 3sum → container with most water → trapping rain water.",
+        link:{text:"Blind 75 list →", url:"https://leetcode.com/discuss/general-discussion/460599/blind-75-leetcode-questions"}
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"20 min · pipeline check",
+        tasks:[
+          {text:"Update your application tracker: company, role, date, status", tag:"admin"},
+          {text:"Research 1 target company deeply: team, tech stack, recent news", tag:"research"},
+          {text:"Draft a cold outreach message to 1 engineer at a target company", tag:"network"},
+        ],
+        tip:"<strong>Cold outreach:</strong> 'Hi [name], I admire your work on [specific thing]. I'm exploring roles at [company] — 15 min to chat?'"
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"30 min · content",
+        tasks:[
+          {text:"Write a LinkedIn post (3–5 sentences) about something you learned", tag:"post"},
+          {text:"Pin your best GitHub project — add a README if missing", tag:"github"},
+          {text:"Review your GitHub README: does it have a demo or screenshot?", tag:"polish"},
+        ],
+        tip:"<strong>Post ideas:</strong> 'Today I learned that...' / 'One thing I misunderstood about X until...' — authentic beats polished."
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"50 min · Networking",
+        tasks:[
+          {text:"Study: VPC — subnets, route tables, internet gateway, NAT gateway", tag:"watch"},
+          {text:"Draw a 3-tier VPC architecture from memory: web, app, DB layers", tag:"practice"},
+          {text:"Whizlabs practice: 20 questions, networking domain only", tag:"quiz"},
+          {text:"Note every wrong answer with a 1-line explanation", tag:"notes"},
+        ],
+        tip:"<strong>VPC is the most tested topic.</strong> Know NACL vs Security Group (stateless vs stateful) cold — appears in almost every scenario question.",
+        link:{text:"Whizlabs SAA practice tests →", url:"https://www.whizlabs.com/aws-solutions-architect-associate/"}
+      }
+    ]
+  },
+  {
+    name: "Wednesday", sub: "Apply hard",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"45 min · sliding window",
+        tasks:[
+          {text:"Warm-up: review yesterday's patterns (5 min, no code)", tag:"review"},
+          {text:"2 mediums: sliding window — longest substring, min window substring", tag:"medium"},
+          {text:"1 hard, time-boxed to 25 min, then read solution", tag:"hard"},
+          {text:"Reflect: pattern recognition, coding, or edge cases — what tripped you?", tag:"reflect"},
+        ],
+        tip:"<strong>Sliding window signals:</strong> 'subarray/substring', 'contiguous', 'at most K', 'minimum/maximum length'."
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"60 min · big push",
+        tasks:[
+          {text:"Apply to 3–4 jobs today — mid-week energy is highest", tag:"apply"},
+          {text:"Swap the resume summary sentence for each role", tag:"tailor"},
+          {text:"Apply directly on company career pages, not just LinkedIn", tag:"tip"},
+          {text:"Record each in tracker: role, URL, resume version used", tag:"admin"},
+        ],
+        tip:"<strong>Direct applications</strong> to company career pages have higher conversion — fewer applicants see them."
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"20 min · networking",
+        tasks:[
+          {text:"Connect with 3 engineers/recruiters at target companies (personal note)", tag:"connect"},
+          {text:"Reply to any comments on your Tuesday LinkedIn post", tag:"engage"},
+          {text:"Check: portfolio URL in LinkedIn profile and GitHub bio?", tag:"check"},
+        ],
+        tip:"<strong>Connection note:</strong> 'Hi — your work on [X] caught my attention while researching [company]. Would love to connect.'"
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"50 min · Compute",
+        tasks:[
+          {text:"Study: EC2 instance types, pricing models (on-demand, reserved, spot, savings plans)", tag:"watch"},
+          {text:"Study: Auto Scaling groups — policies, cooldowns, warm pools", tag:"read"},
+          {text:"Hands-on: launch EC2, configure security group, SSH in", tag:"hands-on"},
+          {text:"Anki: 5 cards — EC2 types and when to use each", tag:"flashcard"},
+        ],
+        tip:"<strong>Exam pattern:</strong> 'Cost-optimized, fault-tolerant, stateless workload' → almost always Spot instances with an ASG."
+      }
+    ]
+  },
+  {
+    name: "Thursday", sub: "Mock & practice",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"75 min · mock interview",
+        tasks:[
+          {text:"Timed mock: 45 min, 2 problems (use Pramp or interviewing.io)", tag:"mock"},
+          {text:"Narrate your thought process out loud — practice 'thinking aloud'", tag:"soft-skill"},
+          {text:"Debrief: what went well, what got you stuck, time management", tag:"debrief"},
+          {text:"1 more problem from your weakest topic to end on progress", tag:"reinforce"},
+        ],
+        tip:"<strong>Think aloud:</strong> (1) repeat problem (2) state examples (3) brute force (4) optimize (5) code (6) test.",
+        link:{text:"Pramp — free mock interviews →", url:"https://www.pramp.com"}
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"30 min · behavioral prep",
+        tasks:[
+          {text:"Write 3 STAR stories for your strongest experiences", tag:"prep"},
+          {text:"Map each story: leadership, failure, conflict, ambiguity", tag:"map"},
+          {text:"Review leadership principles of your top target company", tag:"research"},
+        ],
+        tip:"<strong>STAR tip:</strong> Spend 40% on Action, 30% on Result — interviewers care most about what you did and what changed."
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"20 min · SEO check",
+        tasks:[
+          {text:"Google your own name — is LinkedIn the top result?", tag:"audit"},
+          {text:"LinkedIn 'About' section: target role + top 3 skills + CTA", tag:"profile"},
+          {text:"Add 2–3 skills on LinkedIn, request an endorsement", tag:"polish"},
+        ],
+        tip:"<strong>LinkedIn SEO:</strong> Use exact job title keywords in your headline and About — recruiters keyword-search."
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"50 min · Storage",
+        tasks:[
+          {text:"Study: S3 — storage classes, lifecycle policies, versioning, replication", tag:"watch"},
+          {text:"Study: EBS vs EFS vs S3 — when to use each (heavily tested)", tag:"read"},
+          {text:"Hands-on: configure S3 lifecycle rule and cross-region replication", tag:"hands-on"},
+          {text:"Flashcard review: all storage types from this week", tag:"review"},
+        ],
+        tip:"<strong>Storage decision tree:</strong> Block → EBS. Shared file system → EFS. Object → S3. Archive → Glacier."
+      }
+    ]
+  },
+  {
+    name: "Friday", sub: "Ship & reflect",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"45 min · consolidation",
+        tasks:[
+          {text:"Re-solve 2 shaky problems from this week — no peeking", tag:"reinforce"},
+          {text:"Time yourself: can you solve them in under 15 min each?", tag:"speed"},
+          {text:"Update your pattern cheat sheet with new learnings", tag:"notes"},
+          {text:"Week streak check: at least 1 problem every day?", tag:"streak"},
+        ],
+        tip:"<strong>Spaced repetition:</strong> Re-doing problems after 3 days locks them in far better than grinding new ones."
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"30 min · pipeline review",
+        tasks:[
+          {text:"No response in 7–10 days? Send a follow-up email", tag:"followup"},
+          {text:"Set next week's goal: X apps, Y companies researched", tag:"plan"},
+          {text:"Update resume if you shipped anything new this week", tag:"resume"},
+        ],
+        tip:"<strong>Follow-up:</strong> 'Hi [recruiter], following up on my [role] application from [date]. Still very interested — any update?'"
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"30 min · content push",
+        tasks:[
+          {text:"Write a slightly longer post: what you've been building or studying", tag:"post"},
+          {text:"Share or repost 1 technical article with your 2-sentence take", tag:"share"},
+          {text:"Portfolio/personal site: does it load fast and look clean on mobile?", tag:"polish"},
+        ],
+        tip:"<strong>Post on Friday afternoons</strong> — LinkedIn engagement peaks Tue–Thu but Friday posts carry into weekend scrolling."
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"60 min · practice exam",
+        tasks:[
+          {text:"30-question timed practice exam, mixed domains", tag:"quiz"},
+          {text:"Review every wrong answer — read the explanation fully", tag:"review"},
+          {text:"Identify your weakest domain from the results", tag:"diagnose"},
+          {text:"Write a 3-bullet study plan for that domain next week", tag:"plan"},
+        ],
+        tip:"<strong>Target:</strong> 72%+ to pass. If scoring below 65% on practice tests, don't book the exam yet.",
+        link:{text:"Tutorials Dojo practice exams →", url:"https://tutorialsdojo.com/courses/aws-certified-solutions-architect-associate-practice-exams/"}
+      }
+    ]
+  },
+  {
+    name: "Saturday", sub: "Deep work",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"90 min · new pattern",
+        tasks:[
+          {text:"New pattern: Binary search — 3 problems, easy to medium", tag:"pattern"},
+          {text:"Implement binary search from scratch without looking it up", tag:"code"},
+          {text:"Explore: binary search on answer (min in rotated sorted array)", tag:"advanced"},
+          {text:"Anki: binary search templates", tag:"flashcard"},
+        ],
+        tip:"<strong>Binary search:</strong> while lo<=hi, mid = lo+(hi-lo)//2. Adjust lo/hi based on condition. Trace manually to avoid off-by-ones."
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"45 min · system design prep",
+        tasks:[
+          {text:"Study one system design topic: URL shortener or rate limiter", tag:"study"},
+          {text:"Whiteboard the architecture from scratch without notes", tag:"practice"},
+          {text:"Research which system design topics your targets focus on (Glassdoor)", tag:"research"},
+        ],
+        tip:"<strong>System design matters at L4+ at FAANG.</strong> For mid-senior roles, spend at least 2 Saturday sessions on this per week.",
+        link:{text:"System Design Primer (GitHub) →", url:"https://github.com/donnemartin/system-design-primer"}
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"60 min · project work",
+        tasks:[
+          {text:"Work on your portfolio project for 1 hour — ship a feature or fix a bug", tag:"build"},
+          {text:"Write commit messages that explain the 'why', not just the 'what'", tag:"craft"},
+          {text:"Optional: open source — find a beginner-friendly issue", tag:"optional"},
+        ],
+        tip:"<strong>Side projects that impress:</strong> something with a real user, a useful tool, or a technical post with code. Todo apps are skippable."
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"75 min · Databases",
+        tasks:[
+          {text:"Study: RDS — multi-AZ vs read replicas, backup and restore", tag:"watch"},
+          {text:"Study: Aurora — serverless, global databases, failover", tag:"watch"},
+          {text:"Study: DynamoDB — partition keys, GSI, LSI, DAX", tag:"read"},
+          {text:"Design: DB architecture for a social media feed (writes vs reads)", tag:"design"},
+        ],
+        tip:"<strong>DB exam pattern:</strong> High availability → Multi-AZ. Scale reads → Read replica. Millisecond key-value → DynamoDB."
+      }
+    ]
+  },
+  {
+    name: "Sunday", sub: "Review & recharge",
+    blocks: [
+      { id:"lc", icon:"💻", color:"#1D9E75", bg:"var(--green-bg)", fgColor:"var(--green-text)",
+        title:"Leetcode", meta:"30 min · light review",
+        tasks:[
+          {text:"Anki review session — all flashcards due today (20 min max)", tag:"flashcard"},
+          {text:"Re-read your pattern notes for the week", tag:"review"},
+          {text:"Optional: 1 easy problem to keep the streak", tag:"optional"},
+        ],
+        tip:"<strong>Rest is part of the plan.</strong> Sunday is for consolidation, not new learning."
+      },
+      { id:"app", icon:"📋", color:"#3B8BD4", bg:"var(--blue-bg)", fgColor:"var(--blue-text)",
+        title:"Applications", meta:"20 min · week review",
+        tasks:[
+          {text:"Count apps sent this week — did you hit your goal?", tag:"review"},
+          {text:"Note which companies haven't responded and which progressed", tag:"track"},
+          {text:"Plan next week's target companies (add 5 to your list)", tag:"plan"},
+        ],
+        tip:"<strong>Pace target:</strong> 8–12 quality applications per week. More than 20 usually means untailored."
+      },
+      { id:"web", icon:"🌐", color:"#7F77DD", bg:"var(--purple-bg)", fgColor:"var(--purple-text)",
+        title:"Online presence", meta:"15 min · light touch",
+        tasks:[
+          {text:"Check LinkedIn profile views this week — any uptick from posts?", tag:"analytics"},
+          {text:"Respond to any pending connection requests", tag:"engage"},
+          {text:"Draft next week's LinkedIn post topic", tag:"plan"},
+        ],
+        tip:"<strong>Visibility compounds.</strong> Week 1 posts get 10 views. Week 12 posts get 500. Keep showing up."
+      },
+      { id:"aws", icon:"☁️", color:"#BA7517", bg:"var(--amber-bg)", fgColor:"var(--amber-text)",
+        title:"AWS SAA study", meta:"45 min · week recap",
+        tasks:[
+          {text:"Anki review: all AWS cards from this week", tag:"flashcard"},
+          {text:"Re-draw your favorite architecture diagram from memory", tag:"recall"},
+          {text:"Watch a 15-min summary video of the week's topics", tag:"watch"},
+          {text:"Update study schedule: which domains are green, which need more?", tag:"plan"},
+        ],
+        tip:"<strong>Study milestones:</strong> Wk 1–2: IAM + VPC + EC2. Wk 3–4: Storage + DB. Wk 5–6: Advanced + practice exams. Book after two 80%+ scores.",
+        link:{text:"Stephane Maarek SAA course →", url:"https://www.udemy.com/course/aws-certified-solutions-architect-associate-saa-c03/"}
+      }
+    ]
+  }
+];
+
+let currentDay = 0;
+let taskState = {};
+
+async function loadState() {
+  try {
+    const val = await window.electronStorage.get('task-state');
+    if (val) taskState = JSON.parse(val);
+  } catch { taskState = {}; }
+}
+
+async function saveState() {
+  try { await window.electronStorage.set('task-state', JSON.stringify(taskState)); } catch {}
+}
+
+function key(d, bid, ti) { return `d${d}-${bid}-t${ti}`; }
+
+function getDayProgress(d) {
+  const day = DAYS[d];
+  let total = 0, done = 0;
+  day.blocks.forEach(b => b.tasks.forEach((t, i) => { total++; if (taskState[key(d, b.id, i)]) done++; }));
+  return { total, done, pct: total === 0 ? 0 : Math.round(done / total * 100) };
+}
+
+function getStats() {
+  let lcStreak = 0, apps = 0, awsDone = 0, awsTotal = 0, daysDone = 0;
+  for (let d = 0; d < 7; d++) {
+    const day = DAYS[d];
+    const { total, done } = getDayProgress(d);
+    if (total > 0 && done === total) daysDone++;
+    day.blocks.forEach(b => {
+      b.tasks.forEach((t, i) => {
+        const isDone = !!taskState[key(d, b.id, i)];
+        if (b.id === 'lc' && i === 0 && isDone) lcStreak++;
+        if (b.id === 'app' && t.tag === 'apply' && isDone) apps += 2;
+        if (b.id === 'aws') { awsTotal++; if (isDone) awsDone++; }
+      });
+    });
+  }
+  return { lcStreak, apps, awsPct: awsTotal ? Math.round(awsDone/awsTotal*100) : 0, daysDone };
+}
+
+function renderSidebar() {
+  const stats = getStats();
+  const sb = document.getElementById('sidebar');
+  let html = `<div class="sidebar-label">This week</div>`;
+  DAYS.forEach((day, i) => {
+    const { pct, done, total } = getDayProgress(i);
+    html += `<div class="day-item${i === currentDay ? ' active' : ''}" onclick="selectDay(${i})">
+      <div class="day-item-name">${day.name}</div>
+      <div class="day-item-sub">${day.sub}</div>
+      <div class="day-item-bar"><div class="day-item-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  html += `<div class="sidebar-stats">
+    <div class="sidebar-stat"><span class="sidebar-stat-label">Leetcode streak</span><span class="sidebar-stat-val">${stats.lcStreak}/7</span></div>
+    <div class="sidebar-stat"><span class="sidebar-stat-label">Apps sent</span><span class="sidebar-stat-val">${stats.apps}+</span></div>
+    <div class="sidebar-stat"><span class="sidebar-stat-label">AWS progress</span><span class="sidebar-stat-val">${stats.awsPct}%</span></div>
+    <div class="sidebar-stat"><span class="sidebar-stat-label">Days completed</span><span class="sidebar-stat-val">${stats.daysDone}/7</span></div>
+  </div>`;
+  sb.innerHTML = html;
+}
+
+function renderMain() {
+  const day = DAYS[currentDay];
+  const { done, total, pct } = getDayProgress(currentDay);
+  const main = document.getElementById('main');
+
+  let html = `<div class="main-header">
+    <div class="main-header-text">
+      <div class="main-title">${day.name} — ${day.sub}</div>
+      <div class="main-sub">4 pillars · ${total} tasks today</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-label">${done} / ${total} done</div>
+  </div>
+  <div class="blocks">`;
+
+  day.blocks.forEach(block => {
+    const doneTasks = block.tasks.filter((t, i) => taskState[key(currentDay, block.id, i)]).length;
+    html += `<div class="block" id="block-${block.id}">
+      <div class="block-header" onclick="toggleBlock('${block.id}')">
+        <div class="block-icon" style="background:${block.bg};color:${block.fgColor}">${block.icon}</div>
+        <div class="block-info">
+          <div class="block-title">${block.title}</div>
+          <div class="block-meta">${block.meta} · ${doneTasks}/${block.tasks.length} tasks</div>
+        </div>
+        <span class="block-chevron" id="chev-${block.id}">▶</span>
+      </div>
+      <div class="block-body" id="body-${block.id}">
+        <div class="task-list">`;
+    block.tasks.forEach((task, ti) => {
+      const isDone = !!taskState[key(currentDay, block.id, ti)];
+      html += `<div class="task${isDone?' done':''}" onclick="toggleTask('${block.id}',${ti})">
+        <div class="task-check"><span class="task-checkmark">✓</span></div>
+        <div class="task-text">${task.text}</div>
+        ${task.tag ? `<span class="task-tag">${task.tag}</span>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+    if (block.tip) html += `<div class="tip">${block.tip}</div>`;
+    if (block.link) html += `<a class="resource-link" href="${block.link.url}" target="_blank">${block.link.text}</a>`;
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+  main.innerHTML = html;
+
+  // Auto-open first block
+  const firstBody = document.getElementById(`body-${day.blocks[0].id}`);
+  const firstChev = document.getElementById(`chev-${day.blocks[0].id}`);
+  if (firstBody) firstBody.classList.add('open');
+  if (firstChev) firstChev.classList.add('open');
+}
+
+function toggleBlock(blockId) {
+  const body = document.getElementById(`body-${blockId}`);
+  const chev = document.getElementById(`chev-${blockId}`);
+  if (!body) return;
+  body.classList.toggle('open');
+  chev.classList.toggle('open', body.classList.contains('open'));
+}
+
+function toggleTask(blockId, ti) {
+  const k = key(currentDay, blockId, ti);
+  taskState[k] = !taskState[k];
+  saveState();
+  renderMain();
+  renderSidebar();
+}
+
+function selectDay(i) {
+  currentDay = i;
+  renderMain();
+  renderSidebar();
+}
+
+function updateDateDisplay() {
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const now = new Date();
+  document.getElementById('date-display').textContent =
+    `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+  // Auto-select today's day
+  currentDay = now.getDay() === 0 ? 6 : now.getDay() - 1;
+}
+
+async function init() {
+  updateDateDisplay();
+  await loadState();
+  renderSidebar();
+  renderMain();
+}
+
+init();
+</script>
+</body>
+</html>
